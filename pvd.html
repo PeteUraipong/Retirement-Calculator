@@ -271,6 +271,25 @@ button.del{padding:4px 10px!important;background:transparent;border:1px solid va
 .pf .actions button{padding:8px 16px}
 .inbox.linked{background:var(--sky)!important}
 .portHint{font-size:12.5px;color:var(--muted);margin:0}
+.chk.big{font-size:16px;font-weight:600;font-family:var(--f-display)}
+.chk.big input{width:20px;height:20px}
+.guide{color:var(--jade);font-weight:600}
+.tl{display:flex;flex-direction:column;gap:6px;--tlc:minmax(150px,1fr) minmax(120px,1fr)}
+.tl-row{display:grid;grid-template-columns:var(--tlc);column-gap:8px}
+.tl-bar>div{height:26px;display:flex;align-items:center;padding:0 12px;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden}
+.tl-bar .pre{background:var(--mint);border-radius:999px 4px 4px 999px}
+.tl-bar .post{background:var(--lav);border-radius:4px 999px 999px 4px}
+.tl-ticks>div{font-size:12px;color:var(--muted);line-height:1.25}
+.tl-ticks b{display:block;font-family:var(--f-display);font-size:15px;color:var(--ink)}
+.tl-ticks .two{display:flex;justify-content:space-between;gap:6px}
+.tl-ticks .r{text-align:right}
+.tl-cols{margin-top:4px}
+.tl-cols>div{display:flex;flex-direction:column;gap:10px;padding:10px;border-radius:14px}
+.tl-cols .col-pre{background:#eef9f5}
+.tl-cols .col-post{background:#f3effd}
+.fst{display:flex;flex-direction:column;gap:4px}
+.fst label{font-size:13.5px}
+.fst label small{display:block;color:var(--muted);font-size:12px}
 .portHint.no{color:var(--bad);font-weight:500}
 @media(max-width:520px){.sc3 b{font-size:20px}.pf{padding:16px 14px}}
 </style>
@@ -279,12 +298,18 @@ button.del{padding:4px 10px!important;background:transparent;border:1px solid va
 <div class="wrap">
   <header>
     <h1>จัดพอร์ต PVD แล้ววางแผนเกษียณ: ต้องมีเงินเท่าไร และต้องลงทุนเดือนละเท่าไร</h1>
-    <p class="lede">จัดสัดส่วนสินทรัพย์ในกองทุนสำรองเลี้ยงชีพ (ส่วนที่ 1) และกรอกข้อมูลแผนเกษียณ (ส่วนที่ 2) ทุกช่องแก้ได้ แล้วกด “คำนวณ” ผลจะแสดงด้านล่าง ตัวเลขที่กรอกไว้จะถูกจำไว้ในเบราว์เซอร์นี้ ค่าที่ใส่มาให้เป็นตัวอย่าง</p>
+    <p class="lede">กรอกข้อมูลแผนเกษียณ (ทุกช่องแก้ได้) หรือติ๊ก “ใส่สินทรัพย์เอง” เพื่อจัดพอร์ตก่อน • <a class="guide" href="https://github.com/PeteUraipong/Retirement-Calculator#readme" target="_blank" rel="noopener">คู่มือการใช้งาน</a> • แล้วกด “คำนวณ” ผลจะแสดงด้านล่าง ตัวเลขที่กรอกไว้จะถูกจำไว้ในเบราว์เซอร์นี้ ค่าที่ใส่มาให้เป็นตัวอย่าง</p>
   </header>
 
+  <section class="mode" aria-label="ที่มาของผลตอบแทนก่อนเกษียณ">
+    <label class="chk big"><input type="checkbox" id="useAssets"> ใส่สินทรัพย์เอง (จัดพอร์ตกองทุน)</label>
+    <p id="assetHint"></p>
+  </section>
+
+  <div id="part1" hidden>
   <h2 class="part-h">ส่วนที่ 1 · จัดพอร์ตกองทุนสำรองเลี้ยงชีพ</h2>
   <section class="pf" id="port">
-    <p class="lede" style="margin:0">ใส่สัดส่วนสินทรัพย์ให้รวม 100% แล้วดูผลตอบแทนที่คาดในปีปกติ ปีแย่ และปีวิกฤต ผลตอบแทนเฉลี่ยจะส่งไปใช้ในข้อ 16 ของส่วนที่ 2</p>
+    <p class="lede" style="margin:0">ใส่สัดส่วนสินทรัพย์ให้รวม 100% แล้วดูผลตอบแทนที่คาดในปีปกติ ปีแย่ และปีวิกฤต ผลตอบแทนเฉลี่ยจะใช้เป็นผลตอบแทนก่อนเกษียณ (ข้อ 15) และผลตอบแทนกองทุน (ข้อ 16) ในส่วนที่ 2</p>
     <div class="pf-grid">
       <div style="display:flex;flex-direction:column;gap:12px">
         <div class="pf-scroll">
@@ -310,12 +335,14 @@ button.del{padding:4px 10px!important;background:transparent;border:1px solid va
         <div class="mixl" id="mixl"></div>
         <div class="rules" id="rules"><h3 style="margin-bottom:2px">เงื่อนไขการจัดพอร์ต</h3></div>
         <div class="verdict" id="verdict"></div>
-        <div class="actions"><button type="button" class="btn-main" id="goPvd">ใช้ผลตอบแทนเฉลี่ยในแผนเกษียณ ↓</button></div>
+        <div class="actions"><button type="button" class="btn-main" id="goPvd">ไปกรอกแผนเกษียณ ↓</button></div>
       </div>
     </div>
   </section>
 
-  <h2 class="part-h">ส่วนที่ 2 · แผนเกษียณ</h2>
+  </div>
+
+  <h2 class="part-h" id="part2h">แผนเกษียณ</h2>
   <section class="mode" aria-label="เลือกรูปแบบการวางแผน">
     <h2>รูปแบบการวางแผน</h2>
     <div class="seg-ctl" role="radiogroup">
@@ -359,11 +386,20 @@ button.del{padding:4px 10px!important;background:transparent;border:1px solid va
 
     <section class="panel">
       <h3>ผลตอบแทนที่คาด <span class="tag">ข้อ 15–17</span></h3>
-      <div class="field"><label for="rPre">15. ผลตอบแทนก่อนเกษียณ<small>ใช้กับเงินลงทุนปัจจุบันและเงินลงทุนเพิ่ม</small></label><div class="inbox"><input id="rPre" type="number" step="0.1"><span class="u">%/ปี</span></div></div>
-      <div class="field"><label for="rPvd">16. ผลตอบแทนกองทุนสำรองเลี้ยงชีพ</label><div class="inbox"><input id="rPvd" type="number" step="0.01"><span class="u">%/ปี</span></div></div>
-      <label class="chk"><input type="checkbox" id="usePort" checked> ใช้ผลตอบแทนเฉลี่ยจากพอร์ตในส่วนที่ 1</label>
-      <p class="portHint" id="portHint"></p>
-      <div class="field"><label for="rPost">17. ผลตอบแทนหลังเกษียณ<small>ใช้คิดลดค่าใช้จ่ายและบำนาญด้วย</small></label><div class="inbox"><input id="rPost" type="number" step="0.1"><span class="u">%/ปี</span></div></div>
+      <div class="tl" id="tl">
+        <div class="tl-row tl-bar" aria-hidden="true"><div class="pre" id="tlPreL">สะสมเงิน</div><div class="post" id="tlPostL">ใช้เงิน</div></div>
+        <div class="tl-row tl-ticks"><div><b id="tlA0">–</b>อายุปัจจุบัน</div><div class="two"><span><b id="tlA1">–</b>เกษียณ</span><span class="r"><b id="tlA2">–</b>อายุขัย</span></div></div>
+        <div class="tl-row tl-cols">
+          <div class="col-pre">
+            <div class="fst"><label for="rPre">15. ผลตอบแทนก่อนเกษียณ<small>เงินลงทุนปัจจุบันและเงินลงทุนเพิ่ม</small></label><div class="inbox"><input id="rPre" type="number" step="0.01"><span class="u">%/ปี</span></div></div>
+            <div class="fst"><label for="rPvd">16. ผลตอบแทนกองทุนสำรองเลี้ยงชีพ</label><div class="inbox"><input id="rPvd" type="number" step="0.01"><span class="u">%/ปี</span></div></div>
+            <p class="portHint" id="portHint"></p>
+          </div>
+          <div class="col-post">
+            <div class="fst"><label for="rPost">17. ผลตอบแทนหลังเกษียณ<small>ใช้คิดลดค่าใช้จ่ายและบำนาญด้วย</small></label><div class="inbox"><input id="rPost" type="number" step="0.1"><span class="u">%/ปี</span></div></div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="panel adv">
@@ -970,7 +1006,7 @@ if("serviceWorker" in navigator){ window.addEventListener("load", () => { naviga
 </script>
 <script>
 {
-const PF_KEY='pvdPortV2';
+const PF_KEY='pvdPortV3';
 const BASE=[
   {k:'bond',n:'ตราสารหนี้ไทย',r:[2,2,2],c:'#9fb4c9'},
   {k:'re',n:'อสังหาทั่วโลก',r:[5.5,-10,-20],c:'#e0a77d'},
@@ -985,9 +1021,12 @@ const RULES=[
   {k:'gold',t:'ทองคำไม่เกิน 12%',f:w=>w.gold<=12+EPS,why:w=>`ตอนนี้ ${w.gold.toLocaleString('th-TH',{maximumFractionDigits:2})}%`},
   {k:'gr',t:'ทองคำ + อสังหา รวมไม่เกิน 25%',f:w=>w.gold+w.re<=25+EPS,why:w=>`ตอนนี้ ${(w.gold+w.re).toLocaleString('th-TH',{maximumFractionDigits:2})}%`},
   {k:'multi',t:'Multi assets ใช้ร่วมกับหุ้นทั่วโลกหรืออสังหาไม่ได้',f:w=>!(w.multi>0&&(w.geq>0||w.re>0)),why:()=>'มีทั้งสองอย่างในพอร์ต'}];
-const fresh=()=>({assets:BASE.map(a=>({...a,r:a.r.slice(),w:0})),rules:{re:true,gold:true,gr:true,multi:true},usePort:true,seq:0});
+const fresh=()=>({assets:BASE.map(a=>({...a,r:a.r.slice(),w:0})),rules:{re:true,gold:true,gr:true,multi:true},useAssets:false,manual:null,seq:0});
 let PF=fresh();
-try{const d=JSON.parse(localStorage.getItem(PF_KEY));if(d&&Array.isArray(d.assets))PF=Object.assign(fresh(),d)}catch(e){}
+try{const d=JSON.parse(localStorage.getItem(PF_KEY));if(d&&Array.isArray(d.assets))PF=Object.assign(fresh(),d);
+  else{const o=JSON.parse(localStorage.getItem('pvdPortV2'));
+    // earlier version: keep the user's portfolio, start unticked, give items 15/16 back the default 5%
+    if(o&&Array.isArray(o.assets)){PF=Object.assign(fresh(),{assets:o.assets,rules:o.rules||fresh().rules,seq:o.seq||0});if(o.usePort!==false){S.rPvd=DEF.rPvd;$('rPvd').value=S.rPvd;save()}}}}catch(e){}
 const pfSave=()=>{try{localStorage.setItem(PF_KEY,JSON.stringify(PF))}catch(e){}};
 const n2=v=>{const x=parseFloat(String(v).replace(/,/g,'').replace('−','-'));return isFinite(x)?x:0};
 const pc=v=>(v<-0.0049?'−':'')+Math.abs(v).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
@@ -1030,15 +1069,27 @@ function calcPort(){
 }
 
 function syncPvd(){
-  const on=PF.usePort!==false,inp=$('rPvd'),hint=$('portHint');
-  $('usePort').checked=on;inp.readOnly=on;inp.closest('.inbox').classList.toggle('linked',on);
+  const on=!!PF.useAssets,hint=$('portHint');
+  $('useAssets').checked=on;$('part1').hidden=!on;
+  $('part2h').textContent=on?'ส่วนที่ 2 · แผนเกษียณ':'แผนเกษียณ';
+  $('assetHint').textContent=on?'ผลตอบแทนก่อนเกษียณ (ข้อ 15) และผลตอบแทนกองทุน (ข้อ 16) คำนวณจากสัดส่วนสินทรัพย์ในส่วนที่ 1':'ไม่ได้ติ๊ก: กรอกผลตอบแทนเองในข้อ 15–17 (ค่าเริ่มต้นก่อนเกษียณ 5%)';
+  ['rPre','rPvd'].forEach(id=>{const inp=$(id);inp.readOnly=on;inp.closest('.inbox').classList.toggle('linked',on)});
   if(on){
-    const v=Math.round(port.avg*100)/100;
-    if(String(inp.value)!==String(v)||String(S.rPvd)!==String(v)){inp.value=v;S.rPvd=v;save();showResults(true)}
+    const v=Math.round(port.avg*100)/100;let ch=false;
+    ['rPre','rPvd'].forEach(id=>{if(String($(id).value)!==String(v)||String(S[id])!==String(v)){$(id).value=v;S[id]=v;ch=true}});
+    if(ch){save();showResults(true)}
     hint.className='portHint'+(port.valid?'':' no');
-    hint.textContent=port.valid?`ผลตอบแทนเฉลี่ยของพอร์ตในส่วนที่ 1 (ปีแย่ ${pc(port.bad)} · ปีวิกฤต ${pc(port.cri)})`:'พอร์ตในส่วนที่ 1 ยังไม่ครบ 100% หรือยังไม่ผ่านเงื่อนไข ค่านี้จึงยังใช้อ้างอิงไม่ได้';
-  }else{hint.className='portHint';hint.textContent='กรอกเอง ติ๊กช่องด้านบนเพื่อใช้ผลตอบแทนเฉลี่ยจากพอร์ต'}
+    hint.textContent=port.valid?`จากพอร์ตในส่วนที่ 1 · ปีแย่ ${pc(port.bad)} · ปีวิกฤต ${pc(port.cri)}`:'พอร์ตในส่วนที่ 1 ยังไม่ครบ 100% หรือยังไม่ผ่านเงื่อนไข ค่านี้จึงยังใช้อ้างอิงไม่ได้';
+  }else{hint.className='portHint';hint.textContent=''}
 }
+function renderTL(){
+  const a=n2($('age').value),b=n2($('retAge').value),c=n2($('lifeAge').value);
+  const ok=a>0&&b>a&&c>b,n=ok?b-a:25,N=ok?c-b:25;
+  $('tl').style.setProperty('--tlc',`minmax(150px,${n}fr) minmax(120px,${N}fr)`);
+  $('tlA0').textContent=a>0?a+' ปี':'–';$('tlA1').textContent=b>0?b+' ปี':'–';$('tlA2').textContent=c>0?c+' ปี':'–';
+  $('tlPreL').textContent=ok?`สะสมเงิน ${n} ปี`:'สะสมเงิน';$('tlPostL').textContent=ok?`ใช้เงิน ${N} ปี`:'ใช้เงิน';
+}
+$('f').addEventListener('input',renderTL);
 
 $('atb').addEventListener('input',e=>{
   const tr=e.target.closest('tr'),f=e.target.dataset.f;if(!tr||!f)return;
@@ -1060,10 +1111,16 @@ $('addAsset').onclick=()=>{
 };
 $('resetR').onclick=()=>{PF.assets.forEach(a=>{const b=BASE.find(x=>x.k&&x.k===a.k);if(b)a.r=b.r.slice()});pfSave();renderRows();calcPort()};
 $('clearW').onclick=()=>{PF.assets.forEach(a=>a.w=0);pfSave();renderRows();calcPort()};
-$('usePort').addEventListener('change',e=>{PF.usePort=e.target.checked;pfSave();calcPort()});
-$('goPvd').onclick=()=>{PF.usePort=true;pfSave();calcPort();$('rPvd').closest('.panel').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})};
-const origReset=$('resetBtn');origReset.addEventListener('click',()=>calcPort());
-renderRows();renderRules();calcPort();
+$('useAssets').addEventListener('change',e=>{
+  const on=e.target.checked;
+  if(on)PF.manual={rPre:S.rPre,rPvd:S.rPvd};
+  else{const m=PF.manual||{rPre:DEF.rPre,rPvd:DEF.rPvd};['rPre','rPvd'].forEach(id=>{S[id]=m[id];$(id).value=m[id]});save()}
+  PF.useAssets=on;pfSave();calcPort();if(!on)showResults(true);
+  if(on)$('part1').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+});
+$('goPvd').onclick=()=>{$('part2h').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})};
+const origReset=$('resetBtn');origReset.addEventListener('click',()=>{calcPort();renderTL()});
+renderRows();renderRules();calcPort();renderTL();
 }
 </script>
 
